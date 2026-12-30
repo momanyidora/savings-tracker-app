@@ -3,7 +3,7 @@ services:
     name: savemate-api
     runtime: node
     plan: free
-    buildCommand: corepack enable && pnpm install --frozen-lockfile
+    buildCommand: corepack pnpm install --frozen-lockfile
     startCommand: pnpm --filter api start
     healthCheckPath: /api/v1/health
     envVars:
