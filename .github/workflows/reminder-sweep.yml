@@ -1,0 +1,24 @@
+name: SaveMate reminder sweep
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reminder-sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run reminder sweep
+        env:
+          API_URL: ${{ secrets.SAVEMATE_API_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          test -n "$API_URL" || { echo 'Set SAVEMATE_API_URL to the API origin'; exit 1; }
+          test -n "$CRON_SECRET" || { echo 'Set CRON_SECRET to the API cron secret'; exit 1; }
+          curl --fail-with-body --retry 3 --retry-delay 5 \
+            -X POST "$API_URL/api/v1/cron/reminder-sweep" \
+            -H "X-Cron-Secret: $CRON_SECRET"

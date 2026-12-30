@@ -1,0 +1,8 @@
+import { apiFetch } from './api';
+export interface Goal { id: string; name: string; description: string | null; targetAmountMinor: string; allocatedMinor: string; currencyCode: string; targetDate: string | null; category: string | null; priority: 'low' | 'medium' | 'high'; status: 'active' | 'paused' | 'completed' | 'archived'; progressPct: number; formatted: { allocated: string; target: string }; createdAt?: string; }
+export interface GoalHistoryEntry { allocationId: string; transactionId: string; type: string; status: string; description: string | null; occurredAt: string; amountMinor: string; formatted: string; }
+export async function listGoalsApi(status?: string) { const query = status ? `?status=${encodeURIComponent(status)}` : ''; return (await apiFetch<{ goals: Goal[] }>(`/goals${query}`)).goals; }
+export function getGoalDetail(id: string) { return apiFetch<{ goal: Goal; history: GoalHistoryEntry[] }>(`/goals/${id}`); }
+export function createGoalApi(input: { name: string; description?: string; targetAmount: string; currencyCode: string; targetDate?: string; category?: string; priority?: string }) { return apiFetch<{ goal: Goal }>('/goals', { method: 'POST', body: JSON.stringify(input) }); }
+export function updateGoalApi(id: string, input: { name?: string; description?: string | null; targetAmount?: string; targetDate?: string | null; category?: string | null; priority?: string; status?: string }) { return apiFetch<{ goal: Goal }>(`/goals/${id}`, { method: 'PATCH', body: JSON.stringify(input) }); }
+export function deleteGoalApi(id: string) { return apiFetch<{ ok: boolean }>(`/goals/${id}`, { method: 'DELETE' }); }

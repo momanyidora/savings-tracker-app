@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: savemate-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: savemate
+      POSTGRES_PASSWORD: savemate_dev_password
+      POSTGRES_DB: savemate
+    ports:
+      - "5450:5432"
+    volumes:
+      - savemate_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U savemate -d savemate"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  savemate_pgdata:

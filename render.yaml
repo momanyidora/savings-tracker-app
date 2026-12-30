@@ -1,0 +1,48 @@
+services:
+  - type: web
+    name: savemate-api
+    runtime: node
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile
+    startCommand: pnpm --filter api start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+      - key: EMAIL_PROVIDER
+        value: resend
+      - key: EMAIL_FROM
+        value: SaveMate <noreply@savemate.app>
+      - key: RESEND_API_KEY
+        sync: false
+      - key: COOKIE_SAME_SITE
+        value: none
+      - key: WEB_ORIGIN
+        value: https://savemate-web.vercel.app
+  # Runs once daily at 08:00 UTC. GitHub Actions runs the hourly reminder sweep.
+  - type: cron
+    name: savemate-deadline-sweep
+    runtime: node
+    plan: starter
+    schedule: "0 8 * * *"
+    buildCommand: corepack enable && pnpm install --frozen-lockfile
+    startCommand: node apps/api/scripts/run-deadline-sweep.mjs
+    envVars:
+      - key: SAVEMATE_API_URL
+        fromService:
+          name: savemate-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: CRON_SECRET
+        fromService:
+          name: savemate-api
+          type: web
+          envVarKey: CRON_SECRET

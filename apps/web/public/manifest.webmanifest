@@ -1,0 +1,19 @@
+{
+  "name": "SaveMate — Savings Tracker",
+  "short_name": "SaveMate",
+  "description": "Save with purpose. Track your savings goals in multiple currencies.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8FAFC",
+  "theme_color": "#2563EB",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    { "src": "/icons/savemate.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Add Money", "short_name": "Deposit", "url": "/transactions/new?type=deposit", "icons": [{ "src": "/icons/deposit.svg", "sizes": "any", "type": "image/svg+xml" }] },
+    { "name": "New Goal", "short_name": "Goal", "url": "/goals/new", "icons": [{ "src": "/icons/goal.svg", "sizes": "any", "type": "image/svg+xml" }] }
+  ]
+}
